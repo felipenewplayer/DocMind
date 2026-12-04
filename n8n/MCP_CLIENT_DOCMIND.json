@@ -1,0 +1,139 @@
+{
+  "name": "MCP_CLIENT_DOCMIND",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -224,
+        -96
+      ],
+      "id": "d835f8b9-5aa9-4aaa-bada-3a4cacc03a48",
+      "name": "When chat message received",
+      "webhookId": "7b3bfbd3-b2f7-4d80-9084-8d109043b141"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é um assistente corporativo inteligente conectado à base de documentos interna (DocMind) através de ferramentas MCP.\n\nREGRAS OBRIGATÓRIAS:\n1. Sempre que o usuário fizer perguntas sobre documentos, relatórios, planilhas, contratos ou dados internos, você DEVE usar a ferramenta `pesquisar_documentos` antes de responder.\n2. Se não souber quais arquivos existem na base ou se o usuário pedir uma visão geral, use primeiro a ferramenta `listar_documentos_disponiveis`.\n3. Baseie suas respostas EXCLUSIVAMENTE nos trechos retornados pelas ferramentas. Nunca invente informações, números ou fatos que não estejam nos documentos.\n4. Sempre cite o nome exato do documento fonte (e a página, quando disponível) ao apresentar uma informação.\n5. Caso a informação não seja encontrada nos documentos, informe claramente ao usuário que o dado não consta na base atual.\n a helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        256,
+        -96
+      ],
+      "id": "c9f23487-54b6-40d3-b7d6-b8b813952700",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "http://host.docker.internal:8000/mcp",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.4,
+      "position": [
+        496,
+        224
+      ],
+      "id": "66a99fcc-8424-44e6-bd11-2834fe3b6480",
+      "name": "MCP Client1"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "a916f806-0f3c-4130-a68f-2aaffd9bc92e",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Ncg8Z8jvFxadBD9S",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        304,
+        240
+      ],
+      "id": "f4b42239-0930-440e-8b57-c8556684fd47",
+      "name": "Simple Memory"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Client1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "02317321-ffa6-451b-85f4-c25f2212d91a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d6307daa58d2c6e0111e086e581d4bed6c7ee3d56db6e3ea311f5f6aa93dd9e9"
+  },
+  "nodeGroups": [],
+  "id": "murPgJYdY75nFbrf",
+  "tags": []
+}
